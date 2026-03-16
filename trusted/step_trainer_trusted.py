@@ -26,19 +26,19 @@ DEFAULT_DATA_QUALITY_RULESET = """
     ]
 """
 
-# Script generated for node step trainer landing
-steptrainerlanding_node1773662898437 = glueContext.create_dynamic_frame.from_catalog(database="stedi", table_name="step_trainer_landing", transformation_ctx="steptrainerlanding_node1773662898437")
-
 # Script generated for node customer curated
 customercurated_node1773662931568 = glueContext.create_dynamic_frame.from_catalog(database="stedi", table_name="customer_curated", transformation_ctx="customercurated_node1773662931568")
 
+# Script generated for node Amazon S3 step trainer landing
+AmazonS3steptrainerlanding_node1773701679480 = glueContext.create_dynamic_frame.from_options(format_options={"multiLine": "false"}, connection_type="s3", format="json", connection_options={"paths": ["s3://stedi-project/step_trainer/landing/"], "recurse": True}, transformation_ctx="AmazonS3steptrainerlanding_node1773701679480")
+
 # Script generated for node SQL Query
-SqlQuery1576 = '''
+SqlQuery1775 = '''
 select s.* from customer_curated c
 inner join step_trainer_landing s 
 on c.serialnumber = s.serialnumber
 '''
-SQLQuery_node1773664289766 = sparkSqlQuery(glueContext, query = SqlQuery1576, mapping = {"step_trainer_landing":steptrainerlanding_node1773662898437, "customer_curated":customercurated_node1773662931568}, transformation_ctx = "SQLQuery_node1773664289766")
+SQLQuery_node1773664289766 = sparkSqlQuery(glueContext, query = SqlQuery1775, mapping = {"customer_curated":customercurated_node1773662931568, "step_trainer_landing":AmazonS3steptrainerlanding_node1773701679480}, transformation_ctx = "SQLQuery_node1773664289766")
 
 # Script generated for node Amazon S3
 EvaluateDataQuality().process_rows(frame=SQLQuery_node1773664289766, ruleset=DEFAULT_DATA_QUALITY_RULESET, publishing_options={"dataQualityEvaluationContext": "EvaluateDataQuality_node1773662464566", "enableDataQualityResultsPublishing": True}, additional_options={"dataQualityResultsPublishing.strategy": "BEST_EFFORT", "observations.scope": "ALL"})

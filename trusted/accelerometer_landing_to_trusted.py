@@ -29,14 +29,14 @@ DEFAULT_DATA_QUALITY_RULESET = """
 # Script generated for node AWS Glue Data Catalog
 AWSGlueDataCatalog_node1773651629531 = glueContext.create_dynamic_frame.from_catalog(database="stedi", table_name="customer_trusted", transformation_ctx="AWSGlueDataCatalog_node1773651629531")
 
-# Script generated for node AWS Glue Data Catalog
-AWSGlueDataCatalog_node1773651611311 = glueContext.create_dynamic_frame.from_catalog(database="stedi", table_name="accelerometer_landing", transformation_ctx="AWSGlueDataCatalog_node1773651611311")
+# Script generated for node Amazon S3 accelerometer landing
+AmazonS3accelerometerlanding_node1773700884313 = glueContext.create_dynamic_frame.from_options(format_options={"multiLine": "false"}, connection_type="s3", format="json", connection_options={"paths": ["s3://stedi-project/accelerometer/landing/"], "recurse": True}, transformation_ctx="AmazonS3accelerometerlanding_node1773700884313")
 
 # Script generated for node Join
-Join_node1773651644114 = Join.apply(frame1=AWSGlueDataCatalog_node1773651611311, frame2=AWSGlueDataCatalog_node1773651629531, keys1=["user"], keys2=["email"], transformation_ctx="Join_node1773651644114")
+Join_node1773651644114 = Join.apply(frame1=AmazonS3accelerometerlanding_node1773700884313, frame2=AWSGlueDataCatalog_node1773651629531, keys1=["user"], keys2=["email"], transformation_ctx="Join_node1773651644114")
 
 # Script generated for node SQL Query
-SqlQuery126 = '''
+SqlQuery1992 = '''
 select
   user,
   timestamp,
@@ -44,9 +44,8 @@ select
   y,
   z
 from myDataSource
-
 '''
-SQLQuery_node1773653885679 = sparkSqlQuery(glueContext, query = SqlQuery126, mapping = {"myDataSource":Join_node1773651644114}, transformation_ctx = "SQLQuery_node1773653885679")
+SQLQuery_node1773653885679 = sparkSqlQuery(glueContext, query = SqlQuery1992, mapping = {"myDataSource":Join_node1773651644114}, transformation_ctx = "SQLQuery_node1773653885679")
 
 # Script generated for node Amazon S3
 EvaluateDataQuality().process_rows(frame=SQLQuery_node1773653885679, ruleset=DEFAULT_DATA_QUALITY_RULESET, publishing_options={"dataQualityEvaluationContext": "EvaluateDataQuality_node1773651603029", "enableDataQualityResultsPublishing": True}, additional_options={"dataQualityResultsPublishing.strategy": "BEST_EFFORT", "observations.scope": "ALL"})
